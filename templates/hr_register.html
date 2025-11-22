@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}HR Registration - Verified Hire{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">Create Your HR Account</h3>
+                </div>
+                <div class="card-body">
+                    <!-- The form submits to the current route (/hr_register) via POST -->
+                    <form method="post">
+                        <div class="mb-3">
+                            <label for="full_name" class="form-label">Full Name</label>
+                            <!-- The name="full_name" attribute is crucial -->
+                            <input type="text" class="form-control" id="full_name" name="full_name" required>
+                        </div>
+                        
+                        <!-- Added Company Name Field -->
+                        <div class="mb-3">
+                            <label for="company_name" class="form-label">Company Name</label>
+                            <!-- The name="company_name" attribute is crucial -->
+                            <input type="text" class="form-control" id="company_name" name="company_name" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Work Email address</label>
+                            <!-- The name="email" attribute is crucial -->
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Password</label>
+                            <!-- The name="password" attribute is crucial -->
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">Register as HR</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer text-center">
+                    <p class="mb-0">Already have an account? <a href="{{ url_for('login') }}">Log in here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

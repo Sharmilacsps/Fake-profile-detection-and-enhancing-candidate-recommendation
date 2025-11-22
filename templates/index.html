@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Welcome - Verified Hire{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4">Welcome to Verified Hire</h1>
+        <p class="lead">Connecting trusted talent with leading companies.</p>
+        <hr class="my-4">
+        <p>Our AI-powered platform verifies every profile to ensure a safe, efficient, and trustworthy recruitment process.</p>
+        
+        <div class="cta-buttons mt-4">
+            <a href="{{ url_for('candidate_register') }}" class="btn btn-primary btn-lg me-md-2 mb-2 mb-md-0">I'm a Candidate</a>
+            <a href="{{ url_for('hr_register') }}" class="btn btn-success btn-lg">I'm an HR Manager</a>
+        </div>
+        
+        <p class="mt-5">Already have an account? <a href="{{ url_for('login') }}">Log In Here</a></p>
+    </div>
+</div>
+{% endblock %}
+

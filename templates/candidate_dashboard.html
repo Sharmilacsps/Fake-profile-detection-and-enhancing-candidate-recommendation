@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% block title %}Candidate Dashboard - Verified Hire{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="mb-0">Welcome to Your Dashboard, {{ session.full_name }}!</h2>
+        </div>
+        <div class="card-body">
+            <h5 class="card-title">Manage Your Professional Profile</h5>
+            <p class="card-text">
+                This is your personal space to manage your profile and view job recommendations.
+            </p>
+            <hr>
+            
+            <!-- This section is now a functional resume upload form -->
+            {% if profile %}
+            <div class="mt-4">
+                <h5>Your Profile Status</h5>
+                <div class="alert {% if profile.status == 'verified' %}alert-success{% elif profile.status == 'pending_review' %}alert-warning{% else %}alert-danger{% endif %}">
+                    <strong>Status:</strong> {{ profile.status.title() }}
+                    <!-- Debug info (remove in production) -->
+                    <small class="text-muted d-block">Debug: status='{{ profile.status }}'</small>
+                </div>
+                
+                <!-- ALWAYS SHOW UPLOAD OPTION FOR EXISTING PROFILES -->
+                <div class="mt-4">
+                    <h5>Upload New Resume</h5>
+                    <p class="text-muted">Want to replace your current profile? Upload a new resume below.</p>
+                    <form action="{{ url_for('upload_resume') }}" method="post" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <input class="form-control" type="file" name="resume_file" required>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-primary">Upload New Resume</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Additional options based on status -->
+                {% if profile.status == 'verified' %}
+                <div class="mt-3">
+                    <a href="{{ url_for('shap_explanation', profile_id=profile.id) }}" class="btn btn-outline-primary">View Detailed Analysis</a>
+                    <button type="button" class="btn btn-outline-secondary ms-2" onclick="confirmDelete()">Delete Profile & Upload New</button>
+                </div>
+                {% elif profile.status == 'pending_review' %}
+                <div class="mt-3">
+                    <a href="{{ url_for('shap_explanation', profile_id=profile.id) }}" class="btn btn-outline-primary">View Detailed Analysis</a>
+                    <button type="button" class="btn btn-outline-danger ms-2" onclick="confirmDelete()">Cancel & Upload New Resume</button>
+                </div>
+                {% endif %}
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Profile Information</h6>
+                        <p><strong>Name:</strong> {{ profile.full_name }}</p>
+                        <p><strong>About:</strong> {{ profile.about[:100] }}{% if profile.about|length > 100 %}...{% endif %}</p>
+                        <p><strong>Skills:</strong> {{ profile.skills[:100] }}{% if profile.skills|length > 100 %}...{% endif %}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Statistics</h6>
+                        <p><strong>Connections:</strong> {{ profile.connections }}</p>
+                        <p><strong>Followers:</strong> {{ profile.followers }}</p>
+                        <p><strong>Created:</strong> {{ profile.created_at }}</p>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="mt-4">
+                <h5>Upload Your Resume</h5>
+                <p>To get started, please upload your resume. Our system will automatically parse it to build your profile.</p>
+                <!-- Form now points to the upload_resume route -->
+                <form action="{{ url_for('upload_resume') }}" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <!-- 'name' attribute is added and 'disabled' is removed -->
+                        <input class="form-control" type="file" id="resumeFile" name="resume_file" required>
+                    </div>
+                    <!-- 'disabled' is removed -->
+                    <button type="submit" class="btn btn-primary">Upload & Build Profile</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form for profile deletion -->
+<form id="deleteForm" action="{{ url_for('delete_profile') }}" method="post" style="display: none;">
+    <input type="hidden" name="profile_id" value="{{ profile.id if profile else '' }}">
+</form>
+
+<script>
+function confirmDelete() {
+    var profileStatus = '{{ profile.status if profile else "" }}';
+    var message = profileStatus === 'verified' 
+        ? 'Are you sure you want to replace your verified profile? This will delete your current profile and allow you to upload a new resume.'
+        : 'Are you sure you want to delete your current profile? This will allow you to upload a new resume.';
+    
+    if (confirm(message)) {
+        document.getElementById('deleteForm').submit();
+    }
+}
+</script>
+{% endblock %}
+

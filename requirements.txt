@@ -1,0 +1,13 @@
+Flask
+pandas
+scikit-learn
+sentence-transformers
+torch
+torchvision
+torchaudio
+xgboost
+shap
+networkx
+PyMuPDF
+python-docx2txt
+spacy

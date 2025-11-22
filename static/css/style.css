@@ -1,0 +1,91 @@
+/* --- General Body & Typography --- */
+body {
+    background-color: #f0f2f5; /* A softer, modern light grey */
+    font-family: 'Poppins', sans-serif; /* A professional and clean sans-serif font */
+}
+
+/* --- Navigation Bar --- */
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.navbar-brand {
+    font-weight: 600; /* Bolder brand name */
+    font-size: 1.5rem;
+}
+
+/* --- Main Content & Cards --- */
+.card {
+    border: none;
+    border-radius: 12px; /* Softer, more modern rounded corners */
+    box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+    transition: all 0.3s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+}
+
+.card-title {
+    font-weight: 600;
+    color: #333;
+}
+
+/* --- Buttons --- */
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+    padding: 10px 20px;
+    transition: all 0.2s ease;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #0d6efd, #0d65d6);
+    border: none;
+}
+
+.btn-primary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4);
+}
+
+.btn-success {
+     background: linear-gradient(45deg, #198754, #146c43);
+     border: none;
+}
+
+.btn-success:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 15px rgba(25, 135, 84, 0.4);
+}
+
+
+/* --- Landing Page Jumbotron --- */
+.bg-light.rounded-3 {
+    background-color: #ffffff !important;
+    border: 1px solid #e9ecef;
+}
+
+/* --- Alerts --- */
+.alert {
+    border-radius: 8px;
+    border-left-width: 5px;
+}
+
+.alert-success { border-color: #198754; }
+.alert-warning { border-color: #ffc107; }
+.alert-danger { border-color: #dc3545; }
+
+/* --- Form Elements --- */
+.form-control {
+    border-radius: 8px;
+    border: 1px solid #ced4da;
+    padding: 10px;
+}
+
+.form-control:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13,110,253,.25);
+}
+

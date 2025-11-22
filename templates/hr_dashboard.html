@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}HR Dashboard - Verified Hire{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="mb-0">HR Dashboard</h2>
+        </div>
+        <div class="card-body">
+            <h5 class="card-title">Welcome, {{ session.full_name }}!</h5>
+            <p class="card-text">
+                Find the best, verified candidates for your open roles. Paste the job description below to get started.
+            </p>
+            <hr>
+            
+            <!-- This form now correctly uses method="post" -->
+            <form action="{{ url_for('recommend_candidates') }}" method="post">
+                <div class="mb-3">
+                    <label for="job_description" class="form-label"><h5>Job Description</h5></label>
+                    <textarea class="form-control" id="job_description" name="job_description" rows="10" placeholder="Paste the full job description here..." required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="top_n" class="form-label">Number of candidates</label>
+                    <input type="number" class="form-control" id="top_n" name="top_n" min="1" max="100" value="20">
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg">Find Top Candidates</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

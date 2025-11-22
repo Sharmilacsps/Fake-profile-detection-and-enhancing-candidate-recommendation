@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}SHAP Explanation - {{ profile.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Profile Analysis: {{ profile.full_name }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Classification:</strong> 
+                            <span class="badge {% if prediction_result.label == 0 %}bg-success{% elif prediction_result.label == 1 %}bg-info{% else %}bg-danger{% endif %}">
+                                {{ prediction_result.label_name }}
+                            </span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Risk Score:</strong> {{ "%.3f"|format(prediction_result.risk_score) }}
+                        </div>
+                    </div>
+                    
+                    {% if prediction_result.explanation %}
+                    <!-- SHAP Summary Plot -->
+                    <h5>SHAP Summary Plot</h5>
+                    <div id="shapSummaryPlot" style="height: 500px; width: 100%;"></div>
+                    
+                    <!-- Top Contributing Features Table -->
+                    <h5 class="mt-4">Top Contributing Features</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Impact</th>
+                                    <th>Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for feature in prediction_result.explanation.top_features[:15] %}
+                                <tr>
+                                    <td>{{ feature.feature }}</td>
+                                    <td>{{ "%.4f"|format(feature.impact) }}</td>
+                                    <td>{{ "%.4f"|format(feature.value) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+
+                    <!-- Summary and Action below the graph -->
+                    <hr>
+                    <h5>Profile Summary</h5>
+                    <p><strong>About:</strong> {{ profile.about[:200] }}{% if profile.about|length > 200 %}...{% endif %}</p>
+                    <p><strong>Skills:</strong> {{ profile.skills[:100] }}{% if profile.skills|length > 100 %}...{% endif %}</p>
+                    <p><strong>Connections:</strong> {{ profile.connections }}</p>
+                    <p><strong>Followers:</strong> {{ profile.followers }}</p>
+
+                    <div class="mt-3">
+                        <a href="{{ url_for('candidate_dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Plotly.js for SHAP heatmap visualization -->
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<script>
+{% if prediction_result.explanation and prediction_result.explanation.shap_values and prediction_result.explanation.feature_names and prediction_result.explanation.feature_values %}
+// Prepare data for SHAP summary plot
+const shapData = {{ prediction_result.explanation.shap_values | tojson }};
+const featureNames = {{ prediction_result.explanation.feature_names | tojson }};
+const featureValues = {{ prediction_result.explanation.feature_values | tojson }};
+
+// Sort by absolute impact and take top 15
+const sortedData = shapData.map((value, index) => ({
+    feature: featureNames[index],
+    impact: value,
+    value: featureValues[index]
+})).sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact)).slice(0, 15);
+
+// Create SHAP summary plot data
+const summaryData = [];
+const features = sortedData.map(d => d.feature);
+const impacts = sortedData.map(d => d.impact);
+const values = sortedData.map(d => d.value);
+
+// Normalize feature values for color mapping
+const minVal = Math.min(...values);
+const maxVal = Math.max(...values);
+const normalizedValues = values.map(v => (v - minVal) / (maxVal - minVal));
+
+// Create scatter plot for each feature
+features.forEach((feature, i) => {
+    // Add some jitter to make dots visible
+    const jitter = (Math.random() - 0.5) * 0.1;
+    const yPos = i + jitter;
+    
+    summaryData.push({
+        x: [impacts[i]],
+        y: [yPos],
+        mode: 'markers',
+        marker: {
+            size: 10,
+            color: normalizedValues[i],
+            colorscale: [
+                [0, 'rgb(128, 0, 128)'],    // Purple for low values
+                [0.5, 'rgb(255, 0, 255)'],  // Magenta for mid values
+                [1, 'rgb(255, 0, 255)']     // Magenta for high values
+            ],
+            colorbar: {
+                title: 'Feature Value',
+                titleside: 'right',
+                len: 0.8,
+                thickness: 15
+            },
+            line: {
+                width: 1,
+                color: 'rgba(0,0,0,0.4)'
+            }
+        },
+        name: feature,
+        hovertemplate: `<b>${feature}</b><br>SHAP Impact: %{x:.4f}<br>Feature Value: ${values[i].toFixed(4)}<extra></extra>`,
+        showlegend: false
+    });
+});
+
+const summaryLayout = {
+    title: {
+        text: 'SHAP Summary Plot (Top 15 Features)',
+        font: { size: 16 }
+    },
+    xaxis: {
+        title: 'SHAP Impact',
+        zeroline: true,
+        zerolinecolor: 'gray',
+        zerolinewidth: 1,
+        showgrid: true,
+        gridcolor: 'rgba(128,128,128,0.2)'
+    },
+    yaxis: {
+        title: 'Features',
+        tickmode: 'array',
+        tickvals: features.map((_, i) => i),
+        ticktext: features,
+        autorange: 'reversed',
+        showgrid: true,
+        gridcolor: 'rgba(128,128,128,0.2)'
+    },
+    margin: {
+        l: 200,
+        r: 100,
+        t: 60,
+        b: 60
+    },
+    height: 500,
+    showlegend: false,
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    paper_bgcolor: 'rgba(0,0,0,0)'
+};
+
+Plotly.newPlot('shapSummaryPlot', summaryData, summaryLayout, {responsive: true});
+{% else %}
+// Display message if explanation data is not available
+document.getElementById('shapSummaryPlot').innerHTML = '<div class="alert alert-info">SHAP explanation data is not available for this prediction.</div>';
+{% endif %}
+</script>
+{% endblock %}

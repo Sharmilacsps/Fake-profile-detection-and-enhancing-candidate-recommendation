@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Review Your Profile - Verified Hire{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">Review Your Parsed Profile</h3>
+                    <p class="text-center text-muted">Please review the information extracted from your resume, make any necessary corrections, and add any missing details before submitting.</p>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{{ url_for('create_profile') }}">
+                        
+                        <h5 class="mt-4">Basic Information</h5>
+                        <div class="mb-3">
+                            <label for="full_name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" value="{{ profile['Full Name'] }}">
+                        </div>
+                        <div class="mb-3">
+                            <label for="about" class="form-label">About / Professional Summary</label>
+                            <textarea class="form-control" id="about" name="about" rows="4">{{ profile['About'] }}</textarea>
+                        </div>
+
+                        <hr>
+
+                        <h5 class="mt-4">Professional Details</h5>
+                        <div class="mb-3">
+                            <label for="experiences" class="form-label">Work Experience</label>
+                            <textarea class="form-control" id="experiences" name="experiences" rows="5">{{ profile['Experiences'] | fromjson | join('\n') }}</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="educations" class="form-label">Education</label>
+                            <textarea class="form-control" id="educations" name="educations" rows="3">{{ profile['Educations'] | fromjson | join('\n') }}</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="skills" class="form-label">Skills</label>
+                            <textarea class="form-control" id="skills" name="skills" rows="3">{{ profile['Skills'] | fromjson | join('\n') }}</textarea>
+                        </div>
+
+                        <hr>
+
+                        <h5 class="mt-4">Additional Information</h5>
+                        <div class="mb-3">
+                            <label for="projects" class="form-label">Projects</label>
+                            <textarea class="form-control" id="projects" name="projects" rows="3">{{ profile['Projects'] | fromjson | join('\n') }}</textarea>
+                        </div>
+                         <div class="mb-3">
+                            <label for="licenses" class="form-label">Licenses & Certifications</label>
+                            <textarea class="form-control" id="licenses" name="licenses" rows="2">{{ profile['Licenses'] | fromjson | join('\n') }}</textarea>
+                        </div>
+                         <div class="mb-3">
+                            <label for="honors" class="form-label">Honors & Awards</label>
+                            <textarea class="form-control" id="honors" name="honors" rows="2">{{ profile['Honors'] | fromjson | join('\n') }}</textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="languages" class="form-label">Languages</label>
+                            <textarea class="form-control" id="languages" name="languages" rows="2">{{ profile['Languages'] | fromjson | join('\n') }}</textarea>
+                        </div>
+
+
+                        <hr>
+
+                        <h5 class="mt-4">Social Metrics (Optional)</h5>
+                        <p class="text-muted small">This self-reported information helps our model understand your professional presence.</p>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="connections" class="form-label">Number of Connections</label>
+                                <input type="number" class="form-control" id="connections" name="connections" value="{{ profile['Connections'] or 0 }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="followers" class="form-label">Number of Followers</label>
+                                <input type="number" class="form-control" id="followers" name="followers" value="{{ profile['Followers'] or 0 }}">
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">Confirm and Create Profile</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
